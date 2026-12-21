@@ -9,6 +9,7 @@
 - **只有解帧一个功能**：本应用只提供“解锁帧率上限”这一项功能，**没有任何其他附加功能**——没有自动战斗、自动拾取、脚本、宏、透视、改数据、插件、广告、更新器或联网模块。
 - **只动帧率上限**：仅向游戏进程写入帧率上限数值（默认 120，可随时热键开关或调回 60），不修改任何游戏文件，不读写账号数据，不联网，不常驻后台。
 - **封禁风险近乎于零**：应用只改变本地画面帧率这一显示参数，不参与联机对抗、无自动操作、无数据修改，因此封禁风险近乎于零。
+- **核心优势**：**精简**——单文件绿色版（约 786 KB），无安装包、无后台服务、无注册表写入；**无需额外环境**——不装 VC++ 运行库，也不需要 .NET / Java 等任何运行环境；**无需装到特定文件夹**——放在任意目录都能运行，不必放进游戏目录。
 - 如实说明：任何第三方工具都无法保证绝对零风险，请在使用前自行评估并遵守游戏用户协议。
 
 ## 实测验证（原神 7.3）
@@ -123,7 +124,7 @@ C:\TDM-GCC-64\bin\g++.exe -Os -s -std=gnu++11 -static -static-libgcc -static-lib
 dist/unlockfps_7.3.exe   主程序（TDM-GCC x64 静态编译，控制台子系统）
 src/main.cpp             主程序源码（已精简启动文案）
 src/inireader.h          INI 解析头文件
-LICENSE                  MIT License（Copyright (c) 2024 RiceCake）
+LICENSE                  MIT License（Copyright (c) 2024 RiceCake，沿用上游许可）
 CHANGELOG.md             版本更新日志与评测记录
 ```
 
@@ -135,6 +136,8 @@ CHANGELOG.md             版本更新日志与评测记录
 - 工具不含自动更新，游戏后续更新后特征码可能失效，需等待适配。
 - 构建产物缺少 ASLR/NX 加固与数字签名；如在意安全性，可自行审计 `src/` 后重新编译。
 
-## 许可
+## 致谢与许可
 
-本项目基于 MIT License 开源，版权声明与完整条款见 [LICENSE](LICENSE)。
+- 上游项目：[xiaonian233/genshin-fps-unlock](https://github.com/xiaonian233/genshin-fps-unlock)（MIT）
+- 原作者与致谢：RiceCake、winTEuser、34736384、Euphony_Facetious
+- 本项目基于 MIT License 开源，详见 [LICENSE](LICENSE)。
