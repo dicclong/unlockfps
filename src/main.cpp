@@ -592,7 +592,15 @@ __Get_target_sec:
 
     printf("Searching for pattern...\n");
 
-    uintptr_t address = PatternScan_Region((uintptr_t)Copy_Text_VA, Text_Vsize, "8B 0D ?? ?? ?? ?? EB ?? 33 C0"); 
+    // 原神 7.3 起 FPS 相关代码改为 SSE 形式：66 0F 6E 0D disp32 (movd xmm1, [rip+disp]) / 0F 57 C0 / 0F 5B C9
+    // 旧版本特征 8B 0D ?? ?? ?? ?? EB ?? 33 C0 (mov ecx, [rip+disp]) 作为回退
+    int pattern_kind = 1;
+    uintptr_t address = PatternScan_Region((uintptr_t)Copy_Text_VA, Text_Vsize, "66 0F 6E 0D ?? ?? ?? ?? 0F 57 C0 0F 5B C9");
+    if (!address)
+    {
+        pattern_kind = 2;
+        address = PatternScan_Region((uintptr_t)Copy_Text_VA, Text_Vsize, "8B 0D ?? ?? ?? ?? EB ?? 33 C0");
+    }
     if (!address)
     {
         printf("过期了，去github催更\n");
@@ -605,17 +613,27 @@ __Get_target_sec:
     printf("Pattern found at offset: %p\n", (void*)(address - (uintptr_t)Copy_Text_VA));
 
     // 计算FPS变量的实际地址
-    // 8B 0D 指令格式: mov ecx, [rip + offset]
-    // offset 在指令的第2-5字节（即 +2 位置开始的4字节）
     uintptr_t pfps = 0;
     {
-        uintptr_t rip = address + 6;  // 指令长度为6字节 (8B 0D + 4字节偏移)
-        int32_t offset = *(int32_t*)(address + 2);  // 读取偏移量
-        
+        uintptr_t rip;
+        int32_t offset;
+        if (pattern_kind == 1)
+        {
+            // 66 0F 6E 0D disp32 指令共 8 字节，disp32 在 +4 位置
+            rip = address + 8;
+            offset = *(int32_t*)(address + 4);
+        }
+        else
+        {
+            // 8B 0D disp32 指令共 6 字节，disp32 在 +2 位置
+            rip = address + 6;
+            offset = *(int32_t*)(address + 2);
+        }
+
         // 计算相对于模块基址的实际地址
         uintptr_t local_fps_addr = rip + offset;
         pfps = local_fps_addr - (uintptr_t)Copy_Text_VA + Text_Remote_RVA;
-         
+
         printf("Module base address: 0x%llX\n", (uintptr_t)hBaseModule.modBaseAddr);
         printf("FPS variable address: 0x%llX\n", pfps);
     }
